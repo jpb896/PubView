@@ -156,7 +156,7 @@ public sealed class PubViewControl : UserControl
                 break;
             case PubShapeKind.TextBox:
             case PubShapeKind.Table:
-                // Outline only until the Quill text reader exists; text frames are otherwise invisible.
+                // Frame outline; text is drawn below.
                 ds.DrawRectangle(r, Color.FromArgb(255, 200, 200, 200));
                 break;
             default:
@@ -164,13 +164,58 @@ public sealed class PubViewControl : UserControl
                 break;
         }
 
-        if (!string.IsNullOrEmpty(shape.Text))
+        if (shape.Story is { } story)
+        {
+            DrawStory(ds, story, r);
+        }
+        else if (!string.IsNullOrEmpty(shape.Text))
         {
             using var format = new CanvasTextFormat { FontSize = (float)(12 * _zoom), WordWrapping = CanvasWordWrapping.Wrap };
             ds.DrawText(shape.Text, r, Colors.Black, format);
         }
         if (ReferenceEquals(shape, SelectedShape))
             ds.DrawRectangle(r, Colors.DodgerBlue, 2);
+    }
+
+    /// <summary>Draws formatted text paragraph by paragraph, clipped to the frame. No insets or autofit yet.</summary>
+    private void DrawStory(CanvasDrawingSession ds, PubStory story, Rect r)
+    {
+        using var clip = ds.CreateLayer(1f, r);
+        double y = r.Top;
+        foreach (var para in story.Paragraphs)
+        {
+            var text = para.Text;
+            double size = para.Runs.FirstOrDefault(x => x.SizePt.HasValue)?.SizePt ?? 12;
+            using var format = new CanvasTextFormat
+            {
+                FontSize = (float)(size * 96.0 / 72.0 * _zoom),
+                WordWrapping = CanvasWordWrapping.Wrap,
+                HorizontalAlignment = para.Alignment switch
+                {
+                    PubAlignment.Center => CanvasHorizontalAlignment.Center,
+                    PubAlignment.Right => CanvasHorizontalAlignment.Right,
+                    PubAlignment.Justify => CanvasHorizontalAlignment.Justified,
+                    _ => CanvasHorizontalAlignment.Left,
+                },
+            };
+            using var layout = new CanvasTextLayout(ds, text.Length == 0 ? " " : text, format, (float)r.Width, (float)Math.Max(1, r.Bottom - y));
+            int pos = 0;
+            foreach (var run in para.Runs)
+            {
+                int len = run.Text.Length;
+                if (len == 0) continue;
+                if (run.Bold) layout.SetFontWeight(pos, len, Windows.UI.Text.FontWeights.Bold);
+                if (run.Italic) layout.SetFontStyle(pos, len, Windows.UI.Text.FontStyle.Italic);
+                if (run.SizePt is double pt) layout.SetFontSize(pos, len, (float)(pt * 96.0 / 72.0 * _zoom));
+                if (!string.IsNullOrEmpty(run.FontName)) layout.SetFontFamily(pos, len, run.FontName);
+                if (run.ColorRgb is int rgb)
+                    layout.SetColor(pos, len, Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
+                pos += len;
+            }
+            ds.DrawTextLayout(layout, (float)r.Left, (float)y, Colors.Black);
+            y += layout.LayoutBounds.Height;
+            if (y > r.Bottom) break;
+        }
     }
 
     // ------------------------------------------------------------------ input
@@ -223,6 +268,7 @@ public sealed class PubViewControl : UserControl
         if (_editing.Text != _editor.Text)
         {
             _editing.Text = _editor.Text;
+            _editing.Story = null; // edited plain text replaces the formatted story
             File?.MarkDirty();
             DocumentChanged?.Invoke(this, EventArgs.Empty);
         }

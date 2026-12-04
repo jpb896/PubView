@@ -121,11 +121,12 @@ internal static class SyntheticPub
         return Cat(dgg, new byte[4], dg, new byte[4]);
     }
 
-    public static byte[] File(byte versionByte = 0x2C, bool withEscher = true)
+    public static byte[] File(byte versionByte = 0x2C, bool withEscher = true, bool withQuill = false)
     {
         var root = new CfbEntry { Name = "Root Entry", Type = CfbEntryType.Root };
         root.SetStream("Contents", ContentsStream(versionByte));
         if (withEscher) root.SetStream("Escher/EscherStm", EscherStream());
+        if (withQuill) root.SetStream("Quill/QuillSub/CONTENTS", SyntheticQuill.Stream());
         return CompoundFile.Write(root);
     }
 

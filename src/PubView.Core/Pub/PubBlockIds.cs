@@ -30,4 +30,20 @@ public static class PubBlockIds
     public const byte ShapeWidth = 0xAA;
     public const byte ShapeHeight = 0xAB;
     public const byte ShapeTextId = 0x27;
+
+    // Quill stream: character style blocks (inside FDPC entries and STSH character styles).
+    public const byte QuillBold = 0x02;
+    public const byte QuillItalic = 0x03;
+    public const byte QuillTextSize = 0x0C;          // EMU; points = value * 72 / 914400
+    public const byte QuillFontIndexContainer = 0x24;
+    public const byte QuillBareColorIndex = 0x2E;
+    public const byte QuillColorIndexContainer = 0x44;
+    public const byte QuillColorIndex = 0x00;        // inside QuillColorIndexContainer
+
+    // Quill stream: paragraph style blocks (inside FDPP entries and STSH paragraph styles).
+    public const byte QuillParagraphAlignment = 0x04;
+    public const byte QuillParagraphDefaultCharStyle = 0x19;
+
+    // Quill stream: palette ("PL  ") entry.
+    public const byte QuillPaletteColor = 0x01;
 }

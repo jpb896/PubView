@@ -16,7 +16,7 @@ layout, IDs, chunk types and Escher handling below were taken from its source, n
 | Block IDs (`PubBlockIds.cs`) | Filled from libmspub `MSPUBBlockID.h`. IDs are context dependent. |
 | Chunk directory, DOCUMENT, PAGE, SHAPE (`PubContentsReader.cs`) | Written for Publisher 2002+ files (Contents version byte 0x2C). Sequence number = 0-based position in the trailer directory. |
 | Escher geometry (`PubEscherReader.cs`) | Shape ids, client/child anchors, group coordinate scaling, 90-degree rotation swap, picture index. |
-| Quill text | **Not started.** Shapes know their `TextId` but not their text. |
+| Quill text (`PubQuillReader.cs`) | Written: chunk list, STRS/SYID, TEXT, FDPC/FDPP, STSH defaults, FONT, PL colours; stories attach to shapes by `TextId`. Checked only against a synthetic stream. Not done: underline, spacing/indents, lists, tabs, tables (TCD), palette colours, text-frame insets/autofit. |
 | Pictures (EscherDelayStm BLIPs) | Not started. |
 | Fills, lines, fonts, colours | Not started. |
 | Legacy format (version byte 0x22: Publisher 97/98/2000) | Detected, not parsed. Different structure (libmspub: `MSPUBParser2k/97`). |
@@ -36,8 +36,7 @@ layout, IDs, chunk types and Escher handling below were taken from its source, n
 
 1. Compile; fix build errors; run tests.
 2. Real 2002+ files: confirm page size, page count and shape rectangles against Publisher.
-3. Quill stream: TEXT, STRS (run lengths), SYID (text id to run), FDPC/FDPP (character/paragraph formatting
-   offsets), STSH, FONT, `PL ` (colours). Chunk list starts at 0x18; chunk reference is 24 bytes.
+3. Verify the Quill reader on real files (FDPC/FDPP end offsets are assumed to be absolute stream offsets, as libmspub does).
 4. Render text with fonts and colours; then fills/lines from FOPT; then pictures from EscherDelayStm.
 5. Master pages (`AppliedMasterSeqNum`) and page background shape.
 6. Legacy 0x22 reader if you need Publisher 97-2000 files.

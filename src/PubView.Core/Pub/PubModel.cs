@@ -56,8 +56,41 @@ public class PubShape
 
     public uint? TextId { get; set; }
 
-    /// <summary>Plain text of the story attached to this shape, if any. (Quill text is not read yet.)</summary>
+    /// <summary>Plain text of the story attached to this shape, if any (paragraphs joined with '\n').</summary>
     public string? Text { get; set; }
+
+    /// <summary>Formatted text read from the Quill stream. Set to null when <see cref="Text"/> is edited.</summary>
+    public PubStory? Story { get; set; }
+}
+
+public enum PubAlignment { Left, Right, Center, Justify }
+
+/// <summary>A run of characters with uniform formatting. Null properties mean "not specified in the file".</summary>
+public sealed class PubTextRun
+{
+    public string Text { get; set; } = "";
+    public bool Bold { get; set; }
+    public bool Italic { get; set; }
+    public double? SizePt { get; set; }
+    public string? FontName { get; set; }
+
+    /// <summary>0xRRGGBB, or null when unspecified or when it refers to the document palette (not resolved yet).</summary>
+    public int? ColorRgb { get; set; }
+}
+
+public sealed class PubParagraph
+{
+    public PubAlignment Alignment { get; set; }
+    public List<PubTextRun> Runs { get; } = new();
+    public string Text => string.Concat(Runs.Select(r => r.Text));
+}
+
+/// <summary>One text story (the content of a text frame), identified by the id a SHAPE chunk refers to.</summary>
+public sealed class PubStory
+{
+    public uint TextId { get; init; }
+    public List<PubParagraph> Paragraphs { get; } = new();
+    public string PlainText => string.Join("\n", Paragraphs.Select(p => p.Text));
 }
 
 public sealed class PubPage
@@ -79,6 +112,9 @@ public sealed class PubDocument
 
     /// <summary>All shapes by sequence number, including master-page and off-page shapes.</summary>
     public Dictionary<uint, PubShape> ShapesBySeqNum { get; } = new();
+
+    /// <summary>Text stories from the Quill stream by text id.</summary>
+    public Dictionary<uint, PubStory> Stories { get; } = new();
 
     /// <summary>Human-readable notes about anything that could not be read.</summary>
     public List<string> Warnings { get; } = new();

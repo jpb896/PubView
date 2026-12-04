@@ -65,6 +65,30 @@ public sealed class PubFile
 
     public void MarkDirty() => IsDirty = true;
 
+    /// <summary>Reads the Quill stream and attaches each story to the shapes whose TextId refers to it.</summary>
+    private void AttachText()
+    {
+        var quill = Root.ReadStream(QuillContentsPath);
+        if (quill == null)
+        {
+            if (Document.ShapesBySeqNum.Values.Any(s => s.TextId.HasValue))
+                Document.Warnings.Add("No Quill text stream found; text frames will be empty.");
+            return;
+        }
+
+        foreach (var (id, story) in PubQuillReader.Read(quill, Document.Warnings))
+            Document.Stories[id] = story;
+
+        foreach (var shape in Document.ShapesBySeqNum.Values)
+        {
+            if (shape.TextId is uint id && Document.Stories.TryGetValue(id, out var story))
+            {
+                shape.Story = story;
+                shape.Text = story.PlainText;
+            }
+        }
+    }
+
     private void ParseStructure()
     {
         var contents = Root.ReadStream(ContentsPath)!;
@@ -77,6 +101,7 @@ public sealed class PubFile
                 {
                     Chunks = PubContentsReader.ReadDirectory(contents);
                     Document = PubContentsReader.Build(contents, Chunks, Root.ReadStream(EscherStreamPath));
+                    AttachText();
                 }
                 catch (Exception ex) when (ex is ArgumentException or InvalidDataException or IndexOutOfRangeException)
                 {
