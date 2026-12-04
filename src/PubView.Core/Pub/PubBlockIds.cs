@@ -1,33 +1,33 @@
+// SPDX-License-Identifier: MPL-2.0
+
 namespace PubView.Core.Pub;
 
 /// <summary>
-/// Numeric block IDs used inside the Contents stream (the <c>id</c> byte of each block).
-///
-/// IMPORTANT: these could not be retrieved while scaffolding (the libmspub MSPUBBlockID.h header was not
-/// reachable). They are deliberately <c>null</c> rather than guessed: a wrong value would silently produce a
-/// wrong reader. Fill them from [MS-PUB] or libmspub's MSPUBBlockID.h, or discover them from a real file using
-/// <see cref="PubInspector.DumpContents(byte[])"/>, which prints every block's id/type/value.
+/// The <c>id</c> byte of blocks inside the Contents stream. IDs are context dependent: the same value means
+/// different things in different chunks, so each group below applies only inside the named chunk or container.
+/// Values are taken from libmspub's MSPUBBlockID.h (MPL-2.0).
 /// </summary>
 public static class PubBlockIds
 {
-    // Chunk directory entry fields (children of each GeneralContainer inside the trailer directory).
-    public static byte? ChunkType { get; set; }
-    public static byte? ChunkOffset { get; set; }
-    public static byte? ChunkParentSeqNum { get; set; }
+    // Chunk directory entry (children of each GeneralContainer inside the trailer directory).
+    public const byte ChunkType = 0x02;
+    public const byte ChunkOffset = 0x04;
+    public const byte ChunkParentSeqNum = 0x05;
 
     // DOCUMENT chunk.
-    public static byte? DocumentSize { get; set; }
-    public static byte? DocumentWidth { get; set; }
-    public static byte? DocumentHeight { get; set; }
+    public const byte DocumentSize = 0x12;      // container
+    public const byte DocumentWidth = 0x01;     // inside DocumentSize, EMU
+    public const byte DocumentHeight = 0x02;    // inside DocumentSize, EMU
+    public const byte DocumentPageList = 0x02;  // container of "page seqnum" entries with id 0
 
     // PAGE chunk.
-    public static byte? PageShapes { get; set; }
-    public static byte? ShapeSeqNum { get; set; }
+    public const byte PageBgShape = 0x0A;
+    public const byte PageShapes = 0x02;        // container; children of type ShapeSeqNum list the page's shapes
+    public const byte ThisMasterName = 0x0E;    // string; non-empty => this page is a master page
+    public const byte AppliedMasterName = 0x0D;
 
-    // SHAPE chunk.
-    public static byte? ShapeWidth { get; set; }
-    public static byte? ShapeHeight { get; set; }
-    public static byte? ShapeTextId { get; set; }
-
-    public static bool DirectoryConfigured => ChunkType.HasValue && ChunkOffset.HasValue && ChunkParentSeqNum.HasValue;
+    // SHAPE / ALTSHAPE / GROUP / TABLE chunks.
+    public const byte ShapeWidth = 0xAA;
+    public const byte ShapeHeight = 0xAB;
+    public const byte ShapeTextId = 0x27;
 }

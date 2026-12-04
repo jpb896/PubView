@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 using PubView.Core.Cfb;
 using PubView.Core.Pub;
 using Xunit;

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 namespace PubView.Core.Cfb;
 
 public enum CfbEntryType : byte

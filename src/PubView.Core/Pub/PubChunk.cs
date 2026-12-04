@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: MPL-2.0
+
 namespace PubView.Core.Pub;
 
-/// <summary>Content chunk types found in the Contents stream directory (values as observed in libmspub).</summary>
+/// <summary>Content chunk types found in the Contents stream directory (values from libmspub).</summary>
 public enum PubChunkType : ushort
 {
     Unknown = 0x00,
@@ -17,8 +19,8 @@ public enum PubChunkType : ushort
     Font = 0x6C,
 }
 
-/// <summary>A directory entry: where a chunk lives in the Contents stream.</summary>
-public sealed record PubChunk(int Index, PubChunkType Type, int Offset, int End, uint ParentSeqNum)
-{
-    public int Length => End - Offset;
-}
+/// <summary>
+/// A directory entry: where a chunk lives in the Contents stream. <see cref="SeqNum"/> is the entry's 0-based
+/// position in the trailer directory; Escher shapes and page shape lists refer to shapes by this number.
+/// </summary>
+public sealed record PubChunk(int SeqNum, PubChunkType Type, int Offset, uint ParentSeqNum);

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Text;
 using Microsoft.Graphics.Canvas.UI.Xaml;
@@ -133,7 +135,35 @@ public sealed class PubViewControl : UserControl
 
     private void DrawShape(CanvasDrawingSession ds, PubShape shape, Rect page)
     {
+        if (!shape.HasBounds || shape.IsGroupLeader) return;
         var r = ShapeRect(shape, page);
+        var faint = Color.FromArgb(255, 170, 170, 170);
+
+        switch (shape.Kind)
+        {
+            case PubShapeKind.Picture:
+                ds.FillRectangle(r, Color.FromArgb(255, 238, 238, 238));
+                ds.DrawLine((float)r.Left, (float)r.Top, (float)r.Right, (float)r.Bottom, faint);
+                ds.DrawLine((float)r.Left, (float)r.Bottom, (float)r.Right, (float)r.Top, faint);
+                ds.DrawRectangle(r, faint);
+                break;
+            case PubShapeKind.Ellipse:
+                ds.DrawEllipse((float)(r.X + r.Width / 2), (float)(r.Y + r.Height / 2),
+                    (float)(r.Width / 2), (float)(r.Height / 2), Colors.Gray);
+                break;
+            case PubShapeKind.Line:
+                ds.DrawLine((float)r.Left, (float)r.Top, (float)r.Right, (float)r.Bottom, Colors.Gray);
+                break;
+            case PubShapeKind.TextBox:
+            case PubShapeKind.Table:
+                // Outline only until the Quill text reader exists; text frames are otherwise invisible.
+                ds.DrawRectangle(r, Color.FromArgb(255, 200, 200, 200));
+                break;
+            default:
+                ds.DrawRectangle(r, faint);
+                break;
+        }
+
         if (!string.IsNullOrEmpty(shape.Text))
         {
             using var format = new CanvasTextFormat { FontSize = (float)(12 * _zoom), WordWrapping = CanvasWordWrapping.Wrap };
@@ -155,6 +185,7 @@ public sealed class PubViewControl : UserControl
             // Topmost shape wins: iterate in reverse paint order.
             foreach (var s in Enumerable.Reverse(Document.Pages[i].Shapes))
             {
+                if (!s.HasBounds || s.IsGroupLeader) continue;
                 var r = ShapeRect(s, page);
                 if (r.Contains(p)) return (s, r);
             }
