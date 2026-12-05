@@ -56,6 +56,7 @@ public sealed class PubViewControl : UserControl
     public PubDocument? Document => File?.Document;
     public PubShape? SelectedShape { get; private set; }
     public event EventHandler? DocumentChanged;
+    public event EventHandler? SelectionChanged;
 
     public double Zoom
     {
@@ -244,6 +245,7 @@ public sealed class PubViewControl : UserControl
         var (shape, _) = HitTest(e.GetCurrentPoint(_canvas).Position);
         SelectedShape = shape;
         _canvas.Invalidate();
+        SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)

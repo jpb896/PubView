@@ -1,0 +1,55 @@
+<Window
+    x:Class="PubView.Sample.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:pv="using:PubView.Controls"
+    Title="PubView Sample">
+
+    <Grid AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <CommandBar Grid.Row="0" DefaultLabelPosition="Right" IsOpen="False">
+            <AppBarButton Icon="OpenFile" Label="Open" Click="OnOpen"/>
+            <AppBarButton x:Name="SaveButton" Icon="Save" Label="Save copy" Click="OnSave" IsEnabled="False"/>
+            <AppBarSeparator/>
+            <AppBarButton x:Name="PrevButton" Icon="Back" Label="Prev" Click="OnPrev" IsEnabled="False"/>
+            <AppBarButton x:Name="NextButton" Icon="Forward" Label="Next" Click="OnNext" IsEnabled="False"/>
+            <AppBarSeparator/>
+            <AppBarButton x:Name="InspectButton" Icon="View" Label="Inspect file" Click="OnInspect" IsEnabled="False"/>
+            <CommandBar.Content>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,8,0,0">
+                    <TextBlock Text="Zoom" VerticalAlignment="Center"/>
+                    <Slider x:Name="ZoomSlider" Width="160" Minimum="25" Maximum="300" Value="100"
+                            StepFrequency="5" ValueChanged="OnZoomChanged" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="ZoomText" Text="100%" Width="44" VerticalAlignment="Center"/>
+                </StackPanel>
+            </CommandBar.Content>
+        </CommandBar>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="300"/>
+            </Grid.ColumnDefinitions>
+
+            <pv:PubViewControl x:Name="Viewer" Grid.Column="0"/>
+
+            <ScrollViewer Grid.Column="1" Padding="12" Background="{ThemeResource LayerFillColorDefaultBrush}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Document" Style="{StaticResource SubtitleTextBlockStyle}"/>
+                    <TextBlock x:Name="DocInfo" TextWrapping="Wrap" Text="Open or drop a .pub file."/>
+                    <TextBlock Text="Selected shape" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,12,0,0"/>
+                    <TextBlock x:Name="ShapeInfo" TextWrapping="Wrap" Text="Click a shape. Double-click a text frame to edit it."/>
+                    <TextBlock Text="Warnings" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,12,0,0"/>
+                    <TextBlock x:Name="WarningInfo" TextWrapping="Wrap" Text="None"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <TextBlock x:Name="StatusText" Grid.Row="2" Margin="12,6" Text="Ready"/>
+    </Grid>
+</Window>

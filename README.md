@@ -6,6 +6,7 @@ Native WinUI 3 / Windows App SDK control for viewing and editing Microsoft Publi
 PubView.sln
 src/PubView.Core          net8.0 library: OLE compound file, PUB block/chunk/Escher readers, document model
 src/PubView.Controls      WinUI 3 + Win2D: PubViewControl
+samples/PubView.Sample    unpackaged WinUI 3 demo app (open/drop .pub, zoom, paging, shape inspector)
 tests/PubView.Core.Tests  xunit tests (synthetic Publisher files + optional real-file check)
 docs/ROADMAP.md           status, plan, risks
 ```
