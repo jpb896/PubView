@@ -117,7 +117,7 @@ public sealed class PubViewControl : UserControl
             {
                 double top = PageTop(p);
                 var pageRect = new Rect(PageGap, top, PageWidthDips, PageHeightDips);
-                if (!pageRect.IntersectsWith(region)) continue;
+                if (!Overlaps(pageRect, region)) continue;
 
                 ds.FillRectangle(new Rect(pageRect.X + 3, pageRect.Y + 3, pageRect.Width, pageRect.Height), Color.FromArgb(40, 0, 0, 0));
                 ds.FillRectangle(pageRect, Colors.White);
@@ -127,6 +127,10 @@ public sealed class PubViewControl : UserControl
             }
         }
     }
+
+    // WinUI 3's Windows.Foundation.Rect has no IntersectsWith extension.
+    private static bool Overlaps(Rect a, Rect b) =>
+        a.Left < b.Right && b.Left < a.Right && a.Top < b.Bottom && b.Top < a.Bottom;
 
     private Rect ShapeRect(PubShape s, Rect page) => new(
         page.X + Emu.ToDips(s.Bounds.X) * _zoom,
@@ -205,7 +209,7 @@ public sealed class PubViewControl : UserControl
             {
                 int len = run.Text.Length;
                 if (len == 0) continue;
-                if (run.Bold) layout.SetFontWeight(pos, len, Windows.UI.Text.FontWeights.Bold);
+                if (run.Bold) layout.SetFontWeight(pos, len, Microsoft.UI.Text.FontWeights.Bold);
                 if (run.Italic) layout.SetFontStyle(pos, len, Windows.UI.Text.FontStyle.Italic);
                 if (run.SizePt is double pt) layout.SetFontSize(pos, len, (float)(pt * 96.0 / 72.0 * _zoom));
                 if (!string.IsNullOrEmpty(run.FontName)) layout.SetFontFamily(pos, len, run.FontName);
